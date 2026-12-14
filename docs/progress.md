@@ -55,3 +55,14 @@
 **Next step**
 - Adapt the model by hand, then write the Alembic setup or the first adapter test.
 
+### First tests
+
+**Built**
+- `db_session` fixture and first model test (written by Claude on request); Postgres service in CI.
+
+**Concepts**
+- A fixture sets up and cleans up; each test runs in a transaction that is rolled back.
+
+**Next step**
+- Write the duplicate-session test by hand, then the Alembic migration.
+

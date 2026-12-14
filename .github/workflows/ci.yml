@@ -11,6 +11,24 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      # Throwaway database for the tests; these credentials exist only in CI.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pitwiz
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: pitwiz
+        ports:
+          - 5432:5432
+        # Steps start only after Postgres reports healthy.
+        options: >-
+          --health-cmd "pg_isready -U pitwiz -d pitwiz"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://pitwiz:ci-only@localhost:5432/pitwiz
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -18,8 +36,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy core/src api/src
-      # pytest exits with 5 when it finds no tests. Remove "|| ..." after the first test.
-      - run: uv run pytest || [ $? -eq 5 ]
+      - run: uv run pytest
 
   web:
     runs-on: ubuntu-latest
