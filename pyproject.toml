@@ -1,0 +1,38 @@
+# uv workspace root. It is not a package itself; it ties the members together.
+[project]
+name = "pitwiz"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "pitwiz-api",
+    "pitwiz-core",
+]
+
+[tool.uv.workspace]
+members = ["core", "api"]
+
+[tool.uv.sources]
+pitwiz-core = { workspace = true }
+pitwiz-api = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["core/tests", "api/tests"]
+addopts = "--import-mode=importlib"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
