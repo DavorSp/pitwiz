@@ -66,3 +66,21 @@
 **Next step**
 - Write the duplicate-session test by hand, then the Alembic migration.
 
+## 2026-12-15
+
+**Built**
+- Duplicate-session test; Alembic set up in `core/` and the first migration applied.
+- Enum values and constraint names in `model.py`; enum drops in `downgrade()` (done by Claude on request).
+
+**Concepts**
+- `create_all` only creates missing tables; migrations record each schema change.
+- Autogenerate is a draft to review: it missed dropping the Postgres enum types.
+- `pytest.raises` makes an expected error the thing being tested.
+
+**Open questions**
+- Tests share the dev database; a separate test database is needed once data is stored.
+- Nothing in CI checks that the migration matches the model.
+
+**Next step**
+- F1 adapter: fill `EventSession` and `Lap` from FastF1.
+

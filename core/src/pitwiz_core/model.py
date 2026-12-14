@@ -6,12 +6,18 @@ The entities and fields that adapters produce and storage saves.
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import DateTime, Enum, ForeignKey, MetaData, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
-    pass
+    metadata = MetaData(
+        naming_convention={
+            "pk": "pk_%(table_name)s",
+            "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s",
+        }
+    )
 
 
 class DataSource(StrEnum):
@@ -34,11 +40,15 @@ class EventSession(Base):
     __table_args__ = (UniqueConstraint("source", "season_year", "event_name", "session_type"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    source: Mapped[DataSource]
+    source: Mapped[DataSource] = mapped_column(
+        Enum(DataSource, values_callable=lambda e: [m.value for m in e])
+    )
     season_year: Mapped[int]
     round_number: Mapped[int | None]
     event_name: Mapped[str]
-    session_type: Mapped[SessionType]
+    session_type: Mapped[SessionType] = mapped_column(
+        Enum(SessionType, values_callable=lambda e: [m.value for m in e])
+    )
     start_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     laps: Mapped[list["Lap"]] = relationship(
