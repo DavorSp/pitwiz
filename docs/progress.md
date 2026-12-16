@@ -84,3 +84,40 @@
 **Next step**
 - F1 adapter: fill `EventSession` and `Lap` from FastF1.
 
+### F1 adapter, first piece
+
+**Built**
+- `_seconds_or_none` in `adapters/fastf1.py` (by hand) with two tests; added `pandas-stubs`.
+
+**Concepts**
+- `NaT` is its own type, so the annotation must allow it.
+- Store durations as numbers; format them only when displaying.
+
+**Next step**
+- A whole-number helper (`Stint`, `TyreLife`), then build `Lap` objects from `session.laps`.
+
+
+## 2026-12-16
+
+**Built**
+- `_int_or_none` in `adapters/fastf1.py` (by hand, after a review) with three tests (whole number, missing, fractional); tests written by Claude on request.
+
+**Concepts**
+- Test first: the tests failed on import until the helper existed.
+- `NaN` is a value, not a type; `is` tests identity and NaN never equals itself, so use `pd.isna`.
+- `isinstance` vs `is float`; `float.is_integer()` rejects fractions where `int()` would truncate them.
+- `np.float64` subclasses `float`, so float methods and annotations work on it; `np.float32` does not.
+- Check order matters: the missing check must come before `is_integer()`.
+
+**Decisions**
+- Adapters use an ABC in `base.py` with a `FastF1Adapter` class holding the loaded session; pure helpers stay module-level functions.
+- A fractional whole-number value raises `ValueError` rather than being truncated.
+
+**Open questions**
+- What must every adapter provide (the ABC's method list)?
+- Should the adapter return `Lap` ORM objects or a plain intermediate type?
+- How to derive `is_pit_in_lap` / `is_pit_out_lap` bools from `PitInTime` / `PitOutTime`.
+- `ruff format` still wants the blank first line removed from `fastf1.py`.
+
+**Next step**
+- Map one `session.laps` row to a `Lap` (pure function, tested with a hand-made row), then the adapter class.
